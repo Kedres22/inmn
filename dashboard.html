@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Institute Workers Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="dashboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Third-party libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>IWMS</h2>
+                <button id="closeSidebar" class="close-sidebar"><i class="fas fa-times"></i></button>
+            </div>
+            <ul class="nav-links">
+                <li class="nav-item active" data-target="dashboard-section">
+                    <i class="fas fa-chart-pie"></i><span>Dashboard</span>
+                </li>
+                <li class="nav-item" data-target="workers-section">
+                    <i class="fas fa-users"></i><span>Workers</span>
+                </li>
+                <li class="nav-item admin-only" data-target="attendance-section">
+                    <i class="fas fa-calendar-check"></i><span>Attendance</span>
+                </li>
+                <li class="nav-item admin-only" data-target="salary-section">
+                    <i class="fas fa-file-invoice-dollar"></i><span>Salaries</span>
+                </li>
+                <li class="nav-item admin-only" data-target="reports-section">
+                    <i class="fas fa-chart-bar"></i><span>Reports</span>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <button id="logoutBtn" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+                </button>
+                <div class="developer-info">
+                    Developed by <br><b>Kedre Seman</b>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button id="toggleSidebar" class="menu-btn"><i class="fas fa-bars"></i></button>
+                    <h2 id="pageTitle">Dashboard</h2>
+                </div>
+                <div class="topbar-right">
+                    <div class="theme-switch-wrapper" style="position: relative; top: 0; right: 0;">
+                        <label class="theme-switch" for="checkbox">
+                            <input type="checkbox" id="checkbox" />
+                            <div class="slider round">
+                                <i class="fas fa-sun"></i>
+                                <i class="fas fa-moon"></i>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="notifications" id="notificationBtn">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge" id="notificationCount">0</span>
+                        <div class="notification-dropdown" id="notificationDropdown">
+                            <h4>Notifications</h4>
+                            <div class="notification-list" id="notificationList">
+                                <!-- Notifications -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="user-profile">
+                        <img src="https://ui-avatars.com/api/?name=Admin+User&background=random" alt="Profile"
+                            id="userAvatar">
+                        <span id="userName">Admin</span>
+                        <span id="userRole" class="role-badge">Admin</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                <!-- Dashboard Section -->
+                <section id="dashboard-section" class="section-content active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon"
+                                style="background: rgba(79, 70, 229, 0.1); color: var(--primary-color);">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-details">
+                                <h3>Total Workers</h3>
+                                <p id="totalWorkersStat">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"
+                                style="background: rgba(16, 185, 129, 0.1); color: var(--success-color);">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="stat-details">
+                                <h3>Present Today</h3>
+                                <p id="presentTodayStat">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"
+                                style="background: rgba(239, 68, 68, 0.1); color: var(--error-color);">
+                                <i class="fas fa-times-circle"></i>
+                            </div>
+                            <div class="stat-details">
+                                <h3>Absent Today</h3>
+                                <p id="absentTodayStat">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </div>
+                            <div class="stat-details">
+                                <h3>Total Salary Expense</h3>
+                                <p id="totalSalaryStat">$0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-widgets">
+                        <div class="widget">
+                            <h3>Department Distribution</h3>
+                            <canvas id="departmentChart"></canvas>
+                        </div>
+                        <div class="widget">
+                            <h3>Attendance Overview</h3>
+                            <canvas id="attendanceChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-widgets" style="margin-top: 2rem;">
+                        <div class="widget recent-workers" style="flex: 2;">
+                            <h3>Recently Added Workers</h3>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Role</th>
+                                            <th>Department</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recentWorkersTableBody">
+                                        <!-- Populated via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="widget" style="flex: 1;">
+                            <h3>Recent Activity</h3>
+                            <ul class="activity-log" id="activityLog">
+                                <!-- Activity logs populated via JS -->
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Workers Section -->
+                <section id="workers-section" class="section-content">
+                    <div class="section-header">
+                        <h3>Workers Management</h3>
+                        <button class="btn btn-primary" id="addWorkerBtn" style="display:none;"><i
+                                class="fas fa-plus"></i> Add Worker</button>
+                    </div>
+                    <div class="table-actions">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="searchWorker" placeholder="Search by name, ID, or department...">
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table" id="workersTable">
+                            <thead>
+                                <tr>
+                                    <th>ID Num</th>
+                                    <th>Name</th>
+                                    <th>Department</th>
+                                    <th>Position</th>
+                                    <th>Salary</th>
+                                    <th class="admin-action-col">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="workersTableBody">
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination" id="workersPagination">
+                        <!-- Pagination buttons -->
+                    </div>
+                </section>
+
+                <!-- Attendance Section -->
+                <section id="attendance-section" class="section-content">
+                    <div class="section-header">
+                        <h3>Attendance Tracking</h3>
+                        <div style="display: flex; gap: 1rem; align-items: center;">
+                            <input type="date" id="attendanceDate" class="date-picker form-control">
+                            <button class="btn btn-primary" id="saveAttendanceBtn">Save Attendance</button>
+                        </div>
+                    </div>
+                    <div class="table-actions">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="searchAttendance" placeholder="Search worker...">
+                        </div>
+                        <div class="actions-right">
+                            <button class="btn btn-outline" id="markAllPresentBtn">Mark All Present</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID Num</th>
+                                    <th>Worker</th>
+                                    <th>Status</th>
+                                    <th>Time In</th>
+                                    <th>Time Out</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendanceTableBody">
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Salary Section -->
+                <section id="salary-section" class="section-content">
+                    <div class="section-header">
+                        <h3>Salary Management</h3>
+                        <div style="display: flex; gap: 1rem;">
+                            <input type="month" id="salaryMonth" class="form-control">
+                            <button class="btn btn-primary" id="generateSalaryBtn">Generate Salaries</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Worker</th>
+                                    <th>Base Salary</th>
+                                    <th>Bonus</th>
+                                    <th>Deductions</th>
+                                    <th>Net Salary</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="salaryTableBody">
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Reports Section -->
+                <section id="reports-section" class="section-content">
+                    <div class="section-header">
+                        <h3>System Reports</h3>
+                    </div>
+                    <div class="reports-grid">
+                        <div class="report-card">
+                            <i class="fas fa-calendar-check report-icon"></i>
+                            <h4>Attendance Report</h4>
+                            <p>Monthly attendance summary for all workers.</p>
+                            <input type="month" id="reportAttendanceMonth" class="form-control"
+                                style="margin-bottom: 1rem; width: 100%;">
+                            <div class="report-actions">
+                                <button class="btn btn-outline btn-sm" onclick="exportAttendanceReport('pdf')"><i
+                                        class="fas fa-file-pdf"></i> PDF</button>
+                                <button class="btn btn-outline btn-sm" onclick="exportAttendanceReport('excel')"><i
+                                        class="fas fa-file-excel"></i> Excel</button>
+                            </div>
+                        </div>
+                        <div class="report-card">
+                            <i class="fas fa-file-invoice-dollar report-icon"></i>
+                            <h4>Salary Report</h4>
+                            <p>Monthly payroll and salary details.</p>
+                            <input type="month" id="reportSalaryMonth" class="form-control"
+                                style="margin-bottom: 1rem; width: 100%;">
+                            <div class="report-actions">
+                                <button class="btn btn-outline btn-sm" onclick="exportSalaryReport('pdf')"><i
+                                        class="fas fa-file-pdf"></i> PDF</button>
+                                <button class="btn btn-outline btn-sm" onclick="exportSalaryReport('excel')"><i
+                                        class="fas fa-file-excel"></i> Excel</button>
+                            </div>
+                        </div>
+                        <div class="report-card">
+                            <i class="fas fa-users report-icon"></i>
+                            <h4>Worker Directory</h4>
+                            <p>Complete list of all registered workers.</p>
+                            <div class="report-actions" style="margin-top: auto;">
+                                <button class="btn btn-outline btn-sm" onclick="exportWorkerReport('pdf')"><i
+                                        class="fas fa-file-pdf"></i> PDF</button>
+                                <button class="btn btn-outline btn-sm" onclick="exportWorkerReport('excel')"><i
+                                        class="fas fa-file-excel"></i> Excel</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Add/Edit Worker Modal -->
+    <div id="workerModal" class="modal">
+        <div class="modal-content modal-lg">
+            <span class="close-modal" id="closeWorkerModal">&times;</span>
+            <div class="modal-header">
+                <h3 id="workerModalTitle">Add New Worker</h3>
+            </div>
+            <div class="modal-body">
+                <form id="workerForm">
+                    <input type="hidden" id="workerId">
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label for="wIdNumber">ID Number</label>
+                            <input type="text" id="wIdNumber" required class="form-control">
+                        </div>
+                        <div class="input-group">
+                            <label for="wName">Full Name</label>
+                            <input type="text" id="wName" required class="form-control">
+                        </div>
+                        <div class="input-group">
+                            <label for="wEmail">Email</label>
+                            <input type="email" id="wEmail" required class="form-control">
+                        </div>
+                        <div class="input-group">
+                            <label for="wPhone">Phone Number</label>
+                            <input type="tel" id="wPhone" class="form-control">
+                        </div>
+                        <div class="input-group">
+                            <label for="wRole">Role / Access Level</label>
+                            <select id="wRole" class="form-control">
+                                <option value="staff">Staff</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="wDepartment">Department</label>
+                            <input type="text" id="wDepartment" required class="form-control">
+                        </div>
+                        <div class="input-group">
+                            <label for="wPosition">Position</label>
+                            <input type="text" id="wPosition" required class="form-control">
+                        </div>
+                        <div class="input-group">
+                            <label for="wSalary">Base Salary</label>
+                            <input type="number" id="wSalary" required class="form-control">
+                        </div>
+                        <div class="input-group" style="grid-column: span 2;">
+                            <label for="wAddress">Address</label>
+                            <input type="text" id="wAddress" class="form-control">
+                        </div>
+                        <div class="input-group">
+                            <label for="wDateEmployment">Date of Employment</label>
+                            <input type="date" id="wDateEmployment" required class="form-control">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block" style="margin-top: 1.5rem;">Save
+                        Worker</button>
+                    <div id="workerMessage" class="message"></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Profile Modal -->
+    <div id="profileModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal"
+                onclick="document.getElementById('profileModal').style.display='none'">&times;</span>
+            <div class="modal-header">
+                <h3>Worker Profile</h3>
+            </div>
+            <div class="modal-body profile-view">
+                <div class="profile-header">
+                    <img src="" id="vpAvatar" alt="Avatar" class="profile-avatar">
+                    <div>
+                        <h2 id="vpName">Name</h2>
+                        <p id="vpPosition" class="text-muted">Position - Department</p>
+                        <span class="role-badge" id="vpIdNumber">ID: </span>
+                    </div>
+                </div>
+                <div class="profile-details">
+                    <div class="detail-item"><i class="fas fa-envelope"></i> <span id="vpEmail"></span></div>
+                    <div class="detail-item"><i class="fas fa-phone"></i> <span id="vpPhone"></span></div>
+                    <div class="detail-item"><i class="fas fa-map-marker-alt"></i> <span id="vpAddress"></span></div>
+                    <div class="detail-item"><i class="fas fa-calendar-alt"></i> Employed: <span id="vpDate"></span>
+                    </div>
+                    <div class="detail-item"><i class="fas fa-money-bill"></i> Base Salary: <span id="vpSalary"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manage Salary Modal -->
+    <div id="manageSalaryModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal"
+                onclick="document.getElementById('manageSalaryModal').style.display='none'">&times;</span>
+            <div class="modal-header">
+                <h3>Manage Salary</h3>
+                <p id="msWorkerName" class="text-muted"></p>
+            </div>
+            <div class="modal-body">
+                <form id="manageSalaryForm">
+                    <input type="hidden" id="msWorkerId">
+                    <input type="hidden" id="msMonth">
+
+                    <div class="input-group">
+                        <label>Base Salary</label>
+                        <input type="number" id="msBaseSalary" class="form-control" readonly disabled>
+                    </div>
+                    <div class="input-group">
+                        <label for="msBonus">Bonus</label>
+                        <input type="number" id="msBonus" class="form-control" value="0" min="0">
+                    </div>
+                    <div class="input-group">
+                        <label for="msDeductions">Deductions (Late/Absent)</label>
+                        <input type="number" id="msDeductions" class="form-control" value="0" min="0">
+                    </div>
+                    <div class="input-group">
+                        <label>Net Salary</label>
+                        <input type="number" id="msNetSalary" class="form-control" readonly disabled
+                            style="font-weight: bold; color: var(--primary-color);">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block" style="margin-top: 1.5rem;">Save
+                        Salary</button>
+                    <button type="button" class="btn btn-outline btn-block" style="margin-top: 0.5rem;"
+                        id="generatePayslipBtn"><i class="fas fa-file-pdf"></i> Generate Payslip</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+
+</html>
